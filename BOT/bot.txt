@@ -1,0 +1,143 @@
+
+import asyncio
+
+import aiogram
+from aiogram import filters, types, F
+
+
+TOKEN="   "
+
+bot = aiogram.Bot(token=TOKEN)
+dp = aiogram.Dispatcher()
+
+mistake = 'ВВЕДЕННЫЕ АРГУМЕНТЫ ДОЛЖНЫ БЫТЬ ЧИСЛАМИ'
+no_args = 'НЕТ АРГУМЕНТОВ ДЛЯ ВЫЧИСЛЕНИЯ'
+
+@dp.message(filters.Command('start'))
+async def start(message: types.Message):
+    user_name_= message.from_user.full_name
+    user_text = message.text
+    output_text = f"Бот проветствует Вас, {user_name_}"
+    await message.reply(output_text)
+    #while True:
+     #   await message.reply(output_text)
+
+@dp.message(filters.Command('hint'))
+async def sum_(message):
+    info =  'Для суммы: /sum 1 2 3 \nДля произведения: /mult 1 2 3\nДля разницы: /diff 8 3 1 '
+    await message.reply(info)
+
+@dp.message(filters.Command('sum'))
+async def sum_(message,command):
+    if command.args is not None:
+        try:
+            sum_ = sum(float(i) for i in (command.args).split())
+            await message.reply(str(sum_))
+        except: await message.reply(mistake)
+    else:
+        await message.reply(no_args)
+
+@dp.message(filters.Command('mult'))
+async def mult_(message,command):
+    if command.args is not None:
+        try:
+            prod = 1
+            for i in (command.args).split():
+                prod *= float(i)
+            await message.reply(str(prod))
+        except: await message.reply(mistake)
+    else:
+        await message.reply(no_args)
+
+@dp.message(filters.Command('diff'))
+async def diff_(message,command):
+    if command.args is not None:
+        try:
+            diff = float((command.args).split()[0])
+            for i in (command.args).split()[1:]:
+                diff -= float(i)
+            await message.reply(str(diff))
+        except: await message.reply(mistake)
+    else:
+        await message.reply(no_args)
+
+@dp.message(filters.Command("examples"))
+async def examples_(message: types.Message):
+    keyboard = [
+        [types.InlineKeyboardButton(text="/sum 1 2 3", callback_data="res6")],
+        [types.InlineKeyboardButton(text="/mult 4 5", callback_data="res20")],
+        [types.InlineKeyboardButton(text="/diff 8 3 1", callback_data="res4")],
+               ]
+
+    await message.reply(
+        "ПРИМЕРЫ ВЫЧИСЛЕНИЙ",
+        reply_markup=types.InlineKeyboardMarkup(inline_keyboard=keyboard)
+                       )
+
+@dp.callback_query(F.data.startswith("res"))
+async def examples_callback_(callback: types.CallbackQuery):
+    await callback.message.edit_text(
+         text=callback.message.text,
+        reply_markup=None,
+     )
+
+    res = int(callback.data[3:])
+    if res == 6:
+        await callback.message.answer('Результат для  "/sum 1 2 3" : 6')
+    elif res == 20:
+        await callback.message.answer('Результат для "/mult 4 5" : 20')
+    else:
+        await callback.message.answer('Результат для "/diff 8 3 1" : 4')
+
+
+@dp.message(filters.Command('actions'))
+async def possibility_(message: types.Message):
+    keyboard = [
+        [types.KeyboardButton(text='ФОРМАТ КОМАНД ДЛЯ ВЫЧИСЛЕНИЙ')],
+        [types.KeyboardButton(text='ПОМОЧЬ АВТОРУ')]
+    ]
+
+    await message.reply(
+        'ВОЗМОЖНОСТИ ЧАТ БОТА',
+        reply_markup=types.ReplyKeyboardMarkup(
+            keyboard=keyboard,
+            resize_keyboard=True,
+        )
+    )
+
+@dp.message(F.text.upper() == 'ФОРМАТ КОМАНД ДЛЯ ВЫЧИСЛЕНИЙ')
+async def actions_(message: types.Message):
+    await message.reply(
+        'ФОРМАТ КОМАНД:\n  /sum 1 2 3\n /mult 4 5\n /diff 8 3 1',
+        reply_markup=types.ReplyKeyboardRemove()
+    )
+
+@dp.message(F.text.upper() == 'ПОМОЧЬ АВТОРУ')
+async def donates_(message: types.Message):
+    await message.reply(
+        'ВНЕСИТЕ 10 000 РУБЛЕЙ В ФОНД ШКОЛЫ ПРОГРАМНОЙ \n     ИНЖИНИРИИ В ЛЮБОЕ УДОБНОЕ ДЛЯ ВАС ВРЕМЯ',
+        reply_markup=types.ReplyKeyboardRemove()
+    )
+
+
+
+@dp.message(lambda message: True)
+async def unknown_message(message: types.Message):
+    await message.reply('НЕ ПОНЯЛ')
+
+async def main():
+    await dp.start_polling(bot)
+
+asyncio.run(main())
+
+
+
+
+
+
+
+
+
+
+
+
